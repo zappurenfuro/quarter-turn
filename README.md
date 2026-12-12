@@ -1,10 +1,10 @@
 # Quarter Turn
 
-[Open the interactive sculpture](https://zappurenfuro.github.io/quarter-turn/) · [Watch or download the film](https://github.com/zappurenfuro/quarter-turn/releases/tag/v1.0.0)
+[Open the interactive sculpture](https://quarter-turn.zappu.ren/) · [Watch or download the film](https://github.com/zappurenfuro/quarter-turn/releases/tag/v1.0.0)
 
 A galloping horse and a flying bird share the same cloud of particles. Pause on any frame, then turn the sculpture a quarter turn to see the other animal.
 
-[![A running horse formed from copper and blue particles](docs/preview.jpg)](https://zappurenfuro.github.io/quarter-turn/)
+[![A running horse formed from copper and blue particles](docs/preview.jpg)](https://quarter-turn.zappu.ren/)
 
 ## Controls
 
