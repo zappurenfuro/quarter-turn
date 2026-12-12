@@ -14,7 +14,7 @@ const assets = {
   PROFILES: 'src/profiles.gz'
 }
 for (const [name, path] of Object.entries(assets)) {
-  html = html.replace(name, readFileSync(path, 'base64'))
+  html = html.replaceAll(name, readFileSync(path, 'base64'))
 }
 const notices = ['node_modules/three/LICENSE', fontDir + '/LICENSE']
   .map(path => readFileSync(path, 'utf8')).join('\n')
