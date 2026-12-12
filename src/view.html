@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Quarter Turn</title>
+<meta name="description" content="Turn a galloping horse into a flying bird by rotating a single cloud of particles.">
+<meta property="og:title" content="Quarter Turn">
+<meta property="og:description" content="Pause on any frame and rotate the sculpture to find the other animal.">
+<meta property="og:image" content="https://zappurenfuro.github.io/quarter-turn/preview.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zappurenfuro.github.io/quarter-turn/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:CG;font-weight:500;src:url(data:font/woff2;base64,ROMAN) format("woff2")}
+@font-face{font-family:CG;font-style:italic;font-weight:500;src:url(data:font/woff2;base64,ITALIC) format("woff2")}
+:root{color-scheme:dark;--pad:clamp(16px,3.25vw,70px);--pale:#f5eddf;--gold:#efbf8a}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#060809;color:var(--pale);font:500 16px CG,serif;user-select:none;-webkit-user-select:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,footer{position:fixed;left:var(--pad);right:var(--pad);display:flex;align-items:center;justify-content:space-between;pointer-events:none;transition:opacity .65s}
+header{top:max(env(safe-area-inset-top),clamp(14px,4.2vh,56px))}footer{bottom:max(env(safe-area-inset-bottom),clamp(16px,4.8vh,64px))}
+h1{font:500 clamp(27px,2.4vw,42px)/1 CG,serif;letter-spacing:-.035em;margin:0}
+button,input,.rail{pointer-events:auto;touch-action:manipulation;cursor:pointer}button{color:inherit;background:none;padding:0;border:0;display:grid;place-items:center;width:46px;height:46px;opacity:.76;transition:opacity .22s,color .22s;outline-offset:1px}
+button[hidden]{display:none}button:hover,button:focus-visible{opacity:1;color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:1px solid var(--gold);border-radius:2px}svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6}
+#motion{margin-left:-12px}#again,#full{margin-right:-12px}
+.paused .stop,body:not(.paused) .play,:fullscreen .expand,:not(:fullscreen) body .shrink{display:none}
+.rail{position:relative;display:flex;align-items:center;gap:10px;width:min(42vw,430px)}
+.rail button{flex:none;width:46px;opacity:.48}
+.rail button[hidden]{display:none}button:hover,.rail button:focus-visible,.rail button.active{opacity:1}
+.rail img{width:35px;pointer-events:none}#bird img{width:31px}
+.track{flex:1;position:relative;min-width:0;height:46px;display:flex;align-items:center;--turn:0%}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;touch-action:none}
+.track:has(:focus-visible){outline:1px solid #efbf8a}
+.track:before{content:'';position:absolute;height:1px;left:6px;right:6px;background:#f5eddf55}
+.thumb{position:absolute;left:calc(6px + (100% - 12px)*var(--progress,0));width:10px;height:10px;transform:translateX(-50%);background:var(--pale);border-radius:50%;transition:background .15s}
+.track:hover .thumb{background:var(--gold)}
+body.idle header,body.idle footer{opacity:0}body.idle canvas{cursor:none}body.idle header:has(:focus-visible),body.idle footer:has(:focus-visible){opacity:1}
+#hint{font:italic 500 18px/1.2 CG,serif;position:absolute;bottom:50px;text-align:center;width:100%;color:#eddfc8;opacity:0;pointer-events:none;transition:opacity .5s}
+#hint.on{opacity:.88}
+#loading{position:fixed;top:49%;width:100%;font:italic 500 22px CG;text-align:center;pointer-events:none}
+@media (max-width:660px){.rail{width:min(64vw,330px);gap:2px}h1{font-size:29px}#hint{font-size:17px}.rail img{width:31px}#bird img{width:27px}header{top:max(17px,env(safe-area-inset-top))}footer{bottom:max(23px,env(safe-area-inset-bottom))}}
+@media (max-height:500px){header{top:6px}footer{bottom:6px}#hint{display:none}h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><canvas aria-label="Moving sculpture. Drag up or down to tilt, tap to pause or play."></canvas>
+<header><h1>Quarter <i>Turn</i></h1>
+<button id="full" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path class="expand" d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/><path class="shrink" d="M9 3V9H3 M15 3V9H21 M21 15H15V21 M9 21V15H3"/></svg></button></header>
+<footer>
+<button id="motion" aria-label="Pause" title="Pause (Space)"><svg viewBox="0 0 24 24" style="stroke:none;fill:currentColor"><path class="stop" d="M6 4H10V20H6Z M14 4H18V20H14Z"/><path class="play" d="M6 3L21 12 6 21Z"/></svg></button>
+<div class="rail"><span id="hint">Drag up or down to tilt</span>
+<button id="horse" title="Horse (1)" aria-label="Horse view"><img src="data:image/png;base64,HORSEICON" alt=""></button>
+<div class="track"><span class="thumb"></span><input aria-label="Rotation in degrees" type="range" min="0" max="90" step=".1" value="0"></div>
+<button id="bird" title="Bird (2)" aria-label="Bird view"><img src="data:image/png;base64,BIRDICON" alt=""></button>
+</div>
+<button id="again" title="Replay the sequence (R)" aria-label="Replay the sequence"><svg viewBox="0 0 24 24"><path d="M4.3 10A8 8 0 1 1 7 18.4M4.3 4.5V10H10"/></svg></button>
+</footer>
+<div id="loading">Loading…</div>
+<script type="application/octet-stream" id="baked">PROFILES</script>
+<script>MAINJS</script>
+<!-- LICENSES -->
+</body></html>
